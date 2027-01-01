@@ -157,6 +157,7 @@ pub fn redact_sensitive_tokens(text: &str) -> String {
         .map(|token| {
             let lower = token.to_ascii_lowercase();
             if token.starts_with("AIza")
+                || token.starts_with("AQ.")
                 || token.starts_with("sk-")
                 || token.starts_with("gsk_")
                 || lower.starts_with("bearer=")

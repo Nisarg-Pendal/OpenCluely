@@ -20,6 +20,7 @@ pub struct InferenceRequest {
     pub user_prompt: String,
     pub image_jpeg: Option<Vec<u8>>,
     pub speed_mode: ResponseSpeedMode,
+    pub gemini_file_search_store: Option<String>,
 }
 
 /// The default Custom route URL. It is a placeholder and must never receive prompts.
@@ -218,7 +219,7 @@ fn gemini_thinking_config(model: &str, speed: ResponseSpeedMode) -> Option<Value
         .trim()
         .trim_start_matches("models/")
         .to_ascii_lowercase();
-    if lower.starts_with("gemini-3") {
+    if lower.starts_with("gemini-3") || lower.starts_with("gemini-4") {
         let level = if speed == ResponseSpeedMode::Instant && !lower.contains("pro") {
             "MINIMAL"
         } else {
@@ -332,11 +333,27 @@ fn build_provider_payload(
                 obj.insert("thinkingConfig".to_string(), thinking);
             }
 
-            let payload = json!({
+            let mut payload = json!({
                 "system_instruction": { "parts": [{ "text": req.system_prompt }] },
                 "contents": contents,
                 "generationConfig": gen_cfg,
             });
+            if let Some(store) = req
+                .gemini_file_search_store
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                && let Some(obj) = payload.as_object_mut()
+            {
+                obj.insert(
+                    "tools".to_string(),
+                    json!([{
+                        "fileSearch": {
+                            "fileSearchStoreNames": [store]
+                        }
+                    }]),
+                );
+            }
             Ok((payload, vec![("x-goog-api-key", key.to_string())]))
         }
         LlmProviderId::Anthropic => {
@@ -966,6 +983,7 @@ mod tests {
             user_prompt: "Explain sharding".into(),
             image_jpeg: None,
             speed_mode: ResponseSpeedMode::Instant,
+            gemini_file_search_store: None,
         }
     }
 
@@ -1357,6 +1375,7 @@ mod tests {
             user_prompt: "Ping".into(),
             image_jpeg: None,
             speed_mode: ResponseSpeedMode::Instant,
+            gemini_file_search_store: None,
         };
         let mut out = String::new();
         stream_provider_response(

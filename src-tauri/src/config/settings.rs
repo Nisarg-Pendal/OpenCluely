@@ -90,6 +90,12 @@ pub struct AppSettings {
     /// Live API model for the Gemini Live voice engine.
     #[serde(default = "default_gemini_live_model")]
     pub gemini_live_model: String,
+    /// Optional Gemini File Search Store resource name (`fileSearchStores/...`) for Cloud RAG.
+    #[serde(default)]
+    pub gemini_file_search_store: String,
+    /// Format Cloud RAG answers as two short sections: From Your Docs (RAG) + Direct Answer.
+    #[serde(default = "default_true")]
+    pub gemini_rag_two_part: bool,
     pub whisper_language: String,
     pub vad_silence_ms: u32,
     /// Transcribe speech while it is spoken, for live captions. Off: each utterance is
@@ -142,6 +148,8 @@ impl Default for AppSettings {
             stt_engine: SttEngineMode::LocalWhisper,
             whisper_model: WhisperModelId::SmallQ5,
             gemini_live_model: default_gemini_live_model(),
+            gemini_file_search_store: String::new(),
+            gemini_rag_two_part: true,
             whisper_language: "en".to_string(),
             vad_silence_ms: 1200,
             live_captions: true,

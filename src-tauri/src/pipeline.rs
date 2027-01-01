@@ -719,12 +719,19 @@ impl PipelineRuntime {
     where
         F: FnMut(StreamDelta),
     {
-        let sys_prompt = resolve_system_prompt(
+        let mut sys_prompt = resolve_system_prompt(
             Some(app),
             &settings.active_skill,
             &settings.coding_language,
             Some(&profile.to_prompt_context()),
         );
+        let rag_store = settings.gemini_file_search_store.trim();
+        let gemini_file_search_store = (!rag_store.is_empty()).then(|| rag_store.to_string());
+        if gemini_file_search_store.is_some() && settings.gemini_rag_two_part {
+            sys_prompt.push_str(
+                "\n\nCLOUD RAG OUTPUT FORMAT: You have access to the user's Gemini File Search knowledge store. When relevant context is found in the store, structure your response into two short, clear sections:\n1. **From Your Docs (RAG):** Answer grounded in the retrieved sections.\n2. **Direct Answer:** Concise, practical answer informed by your docs.",
+            );
+        }
         let using_override = input.history_override.is_some();
         let history = input
             .history_override
@@ -735,6 +742,7 @@ impl PipelineRuntime {
             user_prompt: input.prompt.clone(),
             image_jpeg: input.image_jpeg,
             speed_mode: settings.response_speed,
+            gemini_file_search_store,
         };
 
         let mut full_answer = String::new();

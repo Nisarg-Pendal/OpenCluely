@@ -1561,6 +1561,7 @@ async fn distill_candidate_profile(
         user_prompt: format!("Distill this candidate profile into a compact factual brief:\n\n{raw_input}"),
         image_jpeg: None,
         speed_mode: ResponseSpeedMode::Instant,
+        gemini_file_search_store: None,
     };
     let req_id = format!("distill-{}", now_ms());
     let mut distilled = String::new();

@@ -252,6 +252,10 @@ export interface AppSettings {
   whisperModel: WhisperModelId;
   /** Live API model for the Gemini Live voice engine. */
   geminiLiveModel: string;
+  /** Optional Gemini File Search Store resource name (`fileSearchStores/...`) for Cloud RAG. */
+  geminiFileSearchStore?: string;
+  /** Format Cloud RAG responses as two sections: From Your Docs (RAG) + Direct Answer. */
+  geminiRagTwoPart?: boolean;
   whisperLanguage: string;
   vadSilenceMs: number;
   liveCaptions: boolean;

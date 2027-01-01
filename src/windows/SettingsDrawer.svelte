@@ -628,6 +628,39 @@
             </p>
           </div>
 
+          <div class="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.04] p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="font-medium text-cyan-200">Gemini Cloud RAG (File Search Store)</div>
+                <div class="text-[11px] text-slate-400">Attach a persistent Gemini File Search store without resending your files each turn</div>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={draft.geminiRagTwoPart ?? true}
+                  onchange={(e) => {
+                    const next = clonePlain(draft);
+                    next.geminiRagTwoPart = e.currentTarget.checked;
+                    commit(next);
+                  }}
+                  class="accent-cyan-400"
+                />
+                <span>Two-part answer</span>
+              </label>
+            </div>
+            <input
+              type="text"
+              value={draft.geminiFileSearchStore ?? ''}
+              onchange={(e) => {
+                const next = clonePlain(draft);
+                next.geminiFileSearchStore = e.currentTarget.value.trim();
+                commit(next);
+              }}
+              placeholder="fileSearchStores/notedrag-..."
+              class="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+            />
+          </div>
+
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] text-slate-400">
               Enable ordered fallback providers. Keys save directly into {osLabels.credStore}.

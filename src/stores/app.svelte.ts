@@ -44,6 +44,8 @@ export const defaultSettings: AppSettings = {
   sttEngine: 'local_whisper',
   whisperModel: 'small.q5_0',
   geminiLiveModel: 'gemini-3.5-transcribe-live',
+  geminiFileSearchStore: '',
+  geminiRagTwoPart: true,
   whisperLanguage: 'en',
   vadSilenceMs: 1200,
   liveCaptions: true,
