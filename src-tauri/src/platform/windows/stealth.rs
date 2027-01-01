@@ -386,8 +386,7 @@ fn ensure_subclass_installed(hwnd: HWND) {
     }
 }
 
-fn apply_capture_exclusion(win: &WebviewWindow, hwnd: HWND, exclude: bool) -> bool {
-    let _ = win.set_content_protected(exclude);
+fn apply_capture_exclusion(hwnd: HWND, exclude: bool) -> bool {
     let affinity = if exclude {
         WDA_EXCLUDEFROMCAPTURE
     } else {
@@ -408,7 +407,7 @@ pub fn show_window_no_activate(
         ensure_subclass_installed(hwnd);
         let _ = win.set_always_on_top(topmost);
         let _ = win.set_ignore_cursor_events(cfg.click_through);
-        let _ = apply_capture_exclusion(win, hwnd, cfg.exclude_from_capture);
+        let _ = apply_capture_exclusion(hwnd, cfg.exclude_from_capture);
         unsafe {
             let current_ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
             let next_ex = compute_ex_style_bits(current_ex, &cfg, allow_focus);
@@ -432,7 +431,7 @@ pub fn show_window_no_activate(
                 .map_err(|e| format!("SetWindowPos show failed: {e}"))?;
         }
         // Re-assert capture exclusion after ex-style/ShowWindow transitions so DWM never drops it.
-        let _ = apply_capture_exclusion(win, hwnd, cfg.exclude_from_capture);
+        let _ = apply_capture_exclusion(hwnd, cfg.exclude_from_capture);
         Ok(())
     })
 }
@@ -495,7 +494,7 @@ pub fn show_window_focused_synced(
         let _ = win.set_always_on_top(true);
         let _ = win.set_ignore_cursor_events(false);
         // Apply display affinity & clear WS_EX_NOACTIVATE *before* showing so no initial frame leaks.
-        let _ = apply_capture_exclusion(win, hwnd, cfg.exclude_from_capture);
+        let _ = apply_capture_exclusion(hwnd, cfg.exclude_from_capture);
         unsafe {
             let current_ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
             let mut local_cfg = cfg.clone();
@@ -521,7 +520,7 @@ pub fn show_window_focused_synced(
             let _ = SetForegroundWindow(hwnd);
         }
         // Re-assert capture exclusion after ex-style/ShowWindow transitions so DWM never drops it.
-        let _ = apply_capture_exclusion(win, hwnd, cfg.exclude_from_capture);
+        let _ = apply_capture_exclusion(hwnd, cfg.exclude_from_capture);
         let _ = win.set_focus();
         Ok(())
     })
@@ -603,7 +602,7 @@ impl WindowsStealth {
             AFFINITY_LOCK.store(cfg.exclude_from_capture, Ordering::Release);
             ensure_subclass_installed(hwnd);
 
-            let mut affinity_ok = apply_capture_exclusion(win, hwnd, cfg.exclude_from_capture);
+            let mut affinity_ok = apply_capture_exclusion(hwnd, cfg.exclude_from_capture);
 
             let current_ex = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) };
             let is_visible = unsafe { IsWindowVisible(hwnd).as_bool() };
@@ -625,7 +624,7 @@ impl WindowsStealth {
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
                     );
                 }
-                affinity_ok = apply_capture_exclusion(win, hwnd, cfg.exclude_from_capture);
+                affinity_ok = apply_capture_exclusion(hwnd, cfg.exclude_from_capture);
             }
 
             let summary = if affinity_ok && cfg.exclude_from_capture {

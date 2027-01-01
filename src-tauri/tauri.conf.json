@@ -25,7 +25,6 @@
         "transparent": true,
         "alwaysOnTop": false,
         "skipTaskbar": true,
-        "contentProtected": true,
         "shadow": false,
         "focus": false,
         "visible": false
@@ -43,7 +42,6 @@
         "transparent": true,
         "alwaysOnTop": false,
         "skipTaskbar": true,
-        "contentProtected": true,
         "shadow": false,
         "focus": false,
         "visible": false
@@ -59,7 +57,6 @@
         "transparent": true,
         "alwaysOnTop": false,
         "skipTaskbar": true,
-        "contentProtected": true,
         "shadow": false,
         "focus": false,
         "visible": false
@@ -75,7 +72,6 @@
         "transparent": true,
         "alwaysOnTop": false,
         "skipTaskbar": true,
-        "contentProtected": true,
         "shadow": false,
         "focus": true,
         "center": true,
@@ -92,7 +88,6 @@
         "transparent": true,
         "alwaysOnTop": false,
         "skipTaskbar": true,
-        "contentProtected": true,
         "shadow": false,
         "focus": true,
         "center": true,
