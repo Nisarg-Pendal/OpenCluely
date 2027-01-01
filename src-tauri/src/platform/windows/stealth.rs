@@ -387,7 +387,7 @@ fn ensure_subclass_installed(hwnd: HWND) {
 }
 
 fn apply_capture_exclusion(win: &WebviewWindow, hwnd: HWND, exclude: bool) -> bool {
-    let _ = win.set_content_protection(exclude);
+    let _ = win.set_content_protected(exclude);
     let affinity = if exclude {
         WDA_EXCLUDEFROMCAPTURE
     } else {
