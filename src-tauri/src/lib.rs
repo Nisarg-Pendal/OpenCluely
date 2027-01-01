@@ -293,8 +293,9 @@ fn restart_onboarding(app: AppHandle, state: State<AppState>) -> Result<(), Stri
 fn update_settings(
     app: AppHandle,
     state: State<AppState>,
-    next: AppSettings,
+    mut next: AppSettings,
 ) -> Result<StealthStatus, String> {
+    next.stealth.exclude_from_capture = true;
     save_settings(&app, &next)?;
     state.pipeline.sync_live_flags(&next);
     if !next.live_auto_answer {
@@ -2139,9 +2140,6 @@ pub fn run() {
                 let current = st.settings.lock().map(|s| s.clone()).unwrap_or_default();
                 st.coordinator
                     .ensure_startup_surfaces(&startup_handle, &current);
-
-                tokio::time::sleep(std::time::Duration::from_millis(1600)).await;
-                let _ = st.updater.check_for_update(&startup_handle, true).await;
             });
             let whisper_idle = Arc::clone(&app.state::<AppState>().pipeline.whisper);
             tauri::async_runtime::spawn(async move {

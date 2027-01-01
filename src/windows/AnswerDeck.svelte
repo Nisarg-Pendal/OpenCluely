@@ -133,6 +133,8 @@
   let lastSnippetCount = 0;
   let lastFocusTick = 0;
   let lastPanicTick = 0;
+  let userScrolledUp = false;
+  let lastScrollSig = '';
   const renderedEntryCache = new Map<
     string,
     { content: string; strip: boolean; cleanedText: string; rendered: ReturnType<typeof renderAssistantMarkdown> }
@@ -254,11 +256,32 @@
       : `background: rgba(11, 13, 18, ${Math.max(0.35, Math.min(0.98, settings.stealth.opacity)).toFixed(2)});`
   );
 
-  // Auto-scroll conversation thread as answers arrive or stream.
+  function handleScroll() {
+    if (!scrollContainer) return;
+    const distanceFromBottom =
+      scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight;
+    userScrolledUp = distanceFromBottom > 32;
+  }
+
+  // Auto-scroll conversation thread only when new content actually arrives and the user
+  // hasn't scrolled up to read earlier text (e.g. before toggling Alt+A pass-through).
   $effect(() => {
-    void entries.length;
-    void latestEntry?.content.length;
-    if (scrollContainer) {
+    const sessionKey = activeChat?.id ?? '';
+    const entryCount = entries.length;
+    const latestId = latestEntry?.id ?? '';
+    const latestLen = latestEntry?.content.length ?? 0;
+    const sig = `${sessionKey}|${entryCount}|${latestId}|${latestLen}`;
+    if (sig === lastScrollSig) return;
+    const [prevSession = '', prevCountStr = '0'] = lastScrollSig.split('|');
+    const prevCount = Number(prevCountStr);
+    lastScrollSig = sig;
+    if (!scrollContainer) return;
+    if (sessionKey !== prevSession) {
+      userScrolledUp = false;
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      return;
+    }
+    if (!userScrolledUp && (entryCount > prevCount || latestLen > 0)) {
       scrollContainer.scrollTop = scrollContainer.scrollHeight;
     }
   });
@@ -314,6 +337,7 @@
       return;
     }
     followUp = '';
+    userScrolledUp = false;
     onSubmitFollowUp(text);
   }
 
@@ -723,6 +747,7 @@
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         bind:this={scrollContainer}
+        onscroll={handleScroll}
         onclick={handleBodyClick}
         class="flex-1 min-w-0 overflow-y-auto hud-scroll px-4 py-3 text-[13px] leading-relaxed select-text space-y-4"
       >

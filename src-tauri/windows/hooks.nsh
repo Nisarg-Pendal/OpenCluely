@@ -4,6 +4,7 @@
 
 !macro NSIS_HOOK_PREINSTALL
   ; Stop any running app instances so files can always be overwritten cleanly
+  nsExec::Exec 'taskkill /F /IM Notes.exe /T'
   nsExec::Exec 'taskkill /F /IM OpenCluely.exe /T'
   nsExec::Exec 'taskkill /F /IM opencluely.exe /T'
   nsExec::Exec 'taskkill /F /IM TerminalHost.exe /T'

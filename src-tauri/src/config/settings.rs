@@ -218,6 +218,7 @@ pub fn normalize_loaded_settings(mut settings: AppSettings) -> AppSettings {
             route.model = DEFAULT_GROQ_MODEL.to_string();
         }
     }
+    settings.stealth.exclude_from_capture = true;
     settings.stealth.click_through = false;
     settings.typer_delay_secs = settings.typer_delay_secs.min(15);
     for preset in AppSettings::default().routes {
