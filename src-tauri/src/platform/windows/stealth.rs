@@ -18,9 +18,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SWP_NOSIZE, SWP_NOZORDER, SetCursor, SetForegroundWindow, SetLayeredWindowAttributes,
     SetWindowDisplayAffinity, SetWindowLongPtrW, SetWindowPos, ShowWindow, WDA_EXCLUDEFROMCAPTURE,
     WDA_NONE, WM_DISPLAYCHANGE, WM_DWMCOMPOSITIONCHANGED, WM_MOUSEACTIVATE, WM_NCDESTROY,
-    WM_NCHITTEST, WM_SETCURSOR, WM_SETTINGCHANGE, WM_SHOWWINDOW, WM_STYLECHANGED,
-    WM_STYLECHANGING, WS_EX_APPWINDOW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST, WS_EX_TRANSPARENT,
+    WM_NCHITTEST, WM_SETCURSOR, WM_SETTINGCHANGE, WM_SHOWWINDOW, WM_STYLECHANGED, WM_STYLECHANGING,
+    WS_EX_APPWINDOW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+    WS_EX_TRANSPARENT,
 };
 
 const SUBCLASS_ID: usize = 0x0C10_E11A;
@@ -337,7 +337,10 @@ unsafe extern "system" fn overlay_subclass_proc(
                 }
             }
         }
-        WM_DWMCOMPOSITIONCHANGED | WM_DISPLAYCHANGE | WM_SETTINGCHANGE | WM_SHOWWINDOW
+        WM_DWMCOMPOSITIONCHANGED
+        | WM_DISPLAYCHANGE
+        | WM_SETTINGCHANGE
+        | WM_SHOWWINDOW
         | WM_STYLECHANGED => {
             // A DWM restart, a monitor change, a style change (e.g. toggling WS_EX_LAYERED),
             // a show transition, or a driver reset can drop display affinity. Re-apply it
